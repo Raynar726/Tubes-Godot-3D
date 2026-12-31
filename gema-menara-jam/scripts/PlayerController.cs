@@ -2,14 +2,27 @@ using Godot;
 
 public partial class PlayerController : CharacterBody3D
 {
+    private const string InteractableGroup = "interactable";
+    private const string ToggleLanternAction = "toggle_lantern";
+
+    [Signal]
+    public delegate void InteractFocusChangedEventHandler(Node target);
+
+    [Signal]
+    public delegate void InteractTriggeredEventHandler(Node target);
+
     [Export] public float WalkSpeed = 3.0f;
     [Export] public float SprintSpeed = 5.0f;
     [Export] public float JumpVelocity = 3.8f;
     [Export] public float MouseSensitivity = 0.0025f;
     [Export] public float InteractDistance = 2.0f;
 
+    public Node FocusedInteractable { get; private set; }
+    public bool IsLanternOn => _pocketLantern != null && _pocketLantern.Visible;
+
     private Camera3D _camera;
     private RayCast3D _interactRay;
+    private OmniLight3D _pocketLantern;
     private float _gravity;
     private float _cameraPitch = 0.0f;
 
@@ -18,9 +31,25 @@ public partial class PlayerController : CharacterBody3D
         _gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
         _camera = GetNode<Camera3D>("Camera3D");
         _interactRay = GetNode<RayCast3D>("Camera3D/InteractRay");
+        _pocketLantern = GetNodeOrNull<OmniLight3D>("Camera3D/PocketLantern");
+
         _interactRay.TargetPosition = new Vector3(0.0f, 0.0f, -InteractDistance);
         _interactRay.Enabled = true;
-		_interactRay.CollideWithAreas = true;
+        _interactRay.CollideWithAreas = true;
+
+        if (_pocketLantern == null)
+        {
+            GD.PushWarning("[Player] Node Camera3D/PocketLantern (OmniLight3D) belum dipasang.");
+        }
+        else
+        {
+            _pocketLantern.Visible = false;
+        }
+
+        if (!InputMap.HasAction(ToggleLanternAction))
+        {
+            GD.PushWarning($"[Player] Input action '{ToggleLanternAction}' belum ada di Input Map.");
+        }
 
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -35,7 +64,12 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
 
-        if (@event is InputEventMouseMotion mouseMotion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (Input.MouseMode != Input.MouseModeEnum.Captured)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseMotion mouseMotion)
         {
             RotateY(-mouseMotion.Relative.X * MouseSensitivity);
             _cameraPitch = Mathf.Clamp(
@@ -46,9 +80,13 @@ public partial class PlayerController : CharacterBody3D
             _camera.Rotation = new Vector3(_cameraPitch, 0.0f, 0.0f);
         }
 
-        if (@event.IsActionPressed("interact") && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (@event.IsActionPressed("interact"))
         {
             TryInteract();
+        }
+        else if (InputMap.HasAction(ToggleLanternAction) && @event.IsActionPressed(ToggleLanternAction))
+        {
+            ToggleLantern();
         }
     }
 
@@ -84,17 +122,50 @@ public partial class PlayerController : CharacterBody3D
 
         Velocity = velocity;
         MoveAndSlide();
+        UpdateInteractFocus();
+    }
+
+    public void ToggleLantern()
+    {
+        if (_pocketLantern == null)
+        {
+            return;
+        }
+
+        _pocketLantern.Visible = !_pocketLantern.Visible;
+        GD.Print($"[Lentera] {(_pocketLantern.Visible ? "Menyala" : "Padam")}");
+    }
+
+    private void UpdateInteractFocus()
+    {
+        Node hit = null;
+        if (_interactRay.IsColliding() && _interactRay.GetCollider() is Node candidate && candidate.IsInGroup(InteractableGroup))
+        {
+            hit = candidate;
+        }
+
+        if (hit == FocusedInteractable)
+        {
+            return;
+        }
+
+        FocusedInteractable = hit;
+        EmitSignal(SignalName.InteractFocusChanged, FocusedInteractable);
     }
 
     private void TryInteract()
     {
-        if (_interactRay.IsColliding() && _interactRay.GetCollider() is Node hitNode)
+        _interactRay.ForceRaycastUpdate();
+        UpdateInteractFocus();
+
+        if (FocusedInteractable != null)
         {
-            GD.Print($"[Interaksi] Mengenai objek: {hitNode.Name}");
+            GD.Print($"[Interaksi] Mengaktifkan: {FocusedInteractable.Name}");
+            EmitSignal(SignalName.InteractTriggered, FocusedInteractable);
         }
         else
         {
-            GD.Print("[Interaksi] Tidak ada objek dalam jarak 2,0 m.");
+            GD.Print($"[Interaksi] Tidak ada objek '{InteractableGroup}' dalam jarak {InteractDistance:0.0} m.");
         }
     }
 }

@@ -18,3 +18,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 
 [node name="InteractRay" type="RayCast3D" parent="Camera3D" unique_id=1693070321]
 collide_with_areas = true
+
+[node name="PocketLantern" type="OmniLight3D" parent="Camera3D" unique_id=2052120207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.15, -0.2)
+light_color = Color(1, 0.8, 0.5019608, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 7.5
