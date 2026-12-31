@@ -127,7 +127,6 @@ def build_roda_gigi(
     for poly in mesh.polygons:
         poly.use_smooth = False
 
-    # Pilih objek untuk ekspor GLB
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -136,7 +135,6 @@ def build_roda_gigi(
 
 
 def export_glb(filename="roda_gigi.glb"):
-    # Jika .blend belum disimpan, arahkan ke folder ~/Tubes-Godot-3D/assets/models
     base_dir = bpy.path.abspath("//")
     if not base_dir:
         base_dir = os.path.join(os.path.expanduser("~"), "Tubes-Godot-3D")
