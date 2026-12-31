@@ -56,6 +56,23 @@ def add_cylinder_z(bm, cx, cy, z0, r0, z1, r1, segments=16, mat_index=0):
     set_face_mat(created, mat_index)
 
 
+def add_cylinder_y(bm, cx, cz, y0, r0, y1, r1, segments=16, mat_index=0):
+    # Buat silinder mendatar sepanjang sumbu Y untuk poros dan bantalan
+    front, back = [], []
+    for i in range(segments):
+        ang = 2.0 * math.pi * i / segments
+        ca, sa = math.cos(ang), math.sin(ang)
+        front.append(bm.verts.new((cx + r0 * ca, y0, cz + r0 * sa)))
+        back.append(bm.verts.new((cx + r1 * ca, y1, cz + r1 * sa)))
+    created = []
+    for i in range(segments):
+        ni = (i + 1) % segments
+        created.append(bm.faces.new((front[ni], front[i], back[i], back[ni])))
+    created.append(bm.faces.new(front))
+    created.append(bm.faces.new(list(reversed(back))))
+    set_face_mat(created, mat_index)
+
+
 def create_material(name, base_color, metallic=0.0, roughness=0.5):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
@@ -76,29 +93,53 @@ def build_poros_mesin():
 
     bm = bmesh.new()
 
-    # 1. Pedestal batu bertingkat (alas tepat di z = 0)
-    add_box(bm, -0.34, 0.34, -0.34, 0.34, 0.0, 0.14, mat_index=0)
-    add_box(bm, -0.26, 0.26, -0.26, 0.26, 0.14, 0.28, mat_index=0)
+    # Pedestal batu bertingkat dengan alas tepat di z = 0
+    add_box(bm, -0.92, 0.92, -0.46, 0.46, 0.0, 0.16, mat_index=0)
+    add_box(bm, -0.80, 0.80, -0.36, 0.36, 0.16, 0.32, mat_index=0)
 
-    # 2. Dudukan bantalan besi (flange bawah + 4 baut kuningan)
-    add_cylinder_z(bm, 0.0, 0.0, 0.28, 0.22, 0.35, 0.20, segments=12, mat_index=1)
-    for i in range(4):
-        ang = math.pi / 4.0 + i * math.pi / 2.0
-        bx, by = 0.17 * math.cos(ang), 0.17 * math.sin(ang)
-        add_cylinder_z(bm, bx, by, 0.35, 0.022, 0.38, 0.022, segments=6, mat_index=2)
+    # Dua tiang penopang rangka logam kiri & kanan beserta flensa dan baut
+    for side in (-1.0, 1.0):
+        cx = side * 0.68
+        add_box(bm, cx - 0.105, cx + 0.105, -0.26, 0.26, 0.32, 0.39, mat_index=1)
+        for bx_off in (-0.065, 0.065):
+            for by_off in (-0.215, 0.215):
+                add_cylinder_z(bm, cx + bx_off, by_off, 0.39, 0.020, 0.425, 0.020, segments=6, mat_index=2)
+        add_box(bm, cx - 0.065, cx + 0.065, -0.17, 0.17, 0.39, 1.90, mat_index=1)
+        add_box(bm, cx - 0.085, cx + 0.085, -0.19, 0.19, 1.82, 1.90, mat_index=2)
 
-    # 3. Poros utama silinder vertikal + cincin pengunci kuningan
-    add_cylinder_z(bm, 0.0, 0.0, 0.35, 0.095, 1.05, 0.095, segments=16, mat_index=1)
-    add_cylinder_z(bm, 0.0, 0.0, 0.62, 0.125, 0.68, 0.125, segments=16, mat_index=2)
-    add_cylinder_z(bm, 0.0, 0.0, 0.96, 0.135, 1.03, 0.135, segments=16, mat_index=2)
+    # Balok atas rangka dan aksen mahkota tengah kuningan
+    add_box(bm, -0.79, 0.79, -0.19, 0.19, 1.90, 2.04, mat_index=1)
+    add_box(bm, -0.22, 0.22, -0.20, 0.20, 2.04, 2.13, mat_index=2)
+    add_box(bm, -0.09, 0.09, -0.09, 0.09, 2.13, 2.22, mat_index=1)
 
-    # 4. Ujung pasak kotak (slot dudukan untuk Roda Gigi A-01 di Godot)
-    add_box(bm, -0.055, 0.055, -0.055, 0.055, 1.05, 1.24, mat_index=1)
-    add_cylinder_z(bm, 0.0, 0.0, 1.24, 0.068, 1.29, 0.048, segments=8, mat_index=2)
+    # Balok horizontal penyangga bantalan dan tiang pengaku tengah
+    shaft_xs = (-0.28, 0.28)
+    shaft_zs = (0.90, 1.46)
+    for sz in shaft_zs:
+        add_box(bm, -0.615, 0.615, -0.13, 0.13, sz - 0.085, sz + 0.085, mat_index=1)
+    add_box(bm, -0.05, 0.05, -0.09, 0.09, 0.32, 0.815, mat_index=1)
+    add_box(bm, -0.05, 0.05, -0.09, 0.09, 0.985, 1.375, mat_index=1)
+    add_box(bm, -0.05, 0.05, -0.09, 0.09, 1.545, 1.90, mat_index=1)
 
-    # 5. Tuas pengunci samping (masuk sedikit ke x = 0.075 agar menyatu rapat dengan poros)
-    add_box(bm, 0.075, 0.20, -0.025, 0.025, 0.72, 0.77, mat_index=1)
-    add_cylinder_z(bm, 0.20, 0.0, 0.70, 0.032, 0.79, 0.032, segments=8, mat_index=2)
+    # Empat as silinder horizontal menghadap ke depan (-Y Blender / +Z Godot)
+    for sx in shaft_xs:
+        for sz in shaft_zs:
+            # Rumah bantalan depan dan belakang
+            add_cylinder_y(bm, sx, sz, -0.18, 0.115, -0.13, 0.125, segments=16, mat_index=1)
+            add_cylinder_y(bm, sx, sz, 0.13, 0.125, 0.18, 0.115, segments=16, mat_index=1)
+            # Cincin penahan kuningan di pangkal poros
+            add_cylinder_y(bm, sx, sz, -0.225, 0.088, -0.18, 0.096, segments=16, mat_index=2)
+            add_cylinder_y(bm, sx, sz, 0.18, 0.096, 0.225, 0.088, segments=16, mat_index=2)
+            # Batang poros utama tempat memasang roda gigi
+            add_cylinder_y(bm, sx, sz, -0.46, 0.052, 0.27, 0.052, segments=16, mat_index=1)
+            # Mur pengunci depan dan penutup belakang
+            add_cylinder_y(bm, sx, sz, -0.49, 0.064, -0.46, 0.064, segments=8, mat_index=2)
+            add_cylinder_y(bm, sx, sz, -0.52, 0.036, -0.49, 0.048, segments=8, mat_index=1)
+            add_cylinder_y(bm, sx, sz, 0.27, 0.060, 0.30, 0.045, segments=8, mat_index=2)
+
+    # Tuas pengunci pada sisi luar tiang kanan
+    add_box(bm, 0.745, 0.88, -0.025, 0.025, 1.06, 1.11, mat_index=1)
+    add_cylinder_z(bm, 0.88, 0.0, 1.03, 0.034, 1.14, 0.034, segments=8, mat_index=2)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new("PorosMesinMesh")

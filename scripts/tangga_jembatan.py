@@ -55,6 +55,7 @@ def add_prism_yz(bm, pts_yz, x0, x1, mat_index=0):
 
 
 def add_bar_between(bm, p0, p1, half_w, mat_index=0):
+    # Buat batang persegi yang menghubungkan dua titik 3D
     dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
     length = math.sqrt(dx * dx + dy * dy + dz * dz) or 1.0
     tz = (dx / length, dy / length, dz / length)
@@ -112,58 +113,99 @@ def build_tangga_jembatan():
     step_depth = 0.34
     step_rise = 0.25
     step_thick = 0.06
-
     total_y = num_steps * step_depth       # 2.72 m
     total_z = num_steps * step_rise        # 2.00 m
     slope = step_rise / step_depth
 
-    # 1. Anak tangga kayu (tipe rangka terbuka; alas rangka bawah tepat di z = 0)
+    deck_planks = 6
+    plank_depth = 0.30
+    plank_gap = 0.04
+    deck_pitch = plank_depth + plank_gap   # 0.34 m
+    deck_len = deck_planks * deck_pitch    # 2.04 m
+    deck_end_y = total_y + deck_len        # 4.76 m
+    rail_height = 0.98
+    mid_rail_height = 0.49
+
+    # Susun anak tangga kayu
     for i in range(num_steps):
         y0 = i * step_depth
-        y1 = y0 + step_depth + 0.03
+        y1 = total_y if i == num_steps - 1 else y0 + step_depth + 0.03
         z1 = (i + 1) * step_rise
         z0 = z1 - step_thick
         add_box(bm, -half_w, half_w, y0, y1, z0, z1, mat_index=0)
 
-    # 2. Balok miring samping (stringer) sejajar kemiringan tangga — semua anak tangga 1..8 menempel penuh
+    # Susun papan dek jembatan Lantai 2 dengan jarak seragam
+    for k in range(deck_planks):
+        y0 = total_y + plank_gap + k * deck_pitch
+        y1 = y0 + plank_depth
+        add_box(bm, -half_w, half_w, y0, y1, total_z - step_thick, total_z, mat_index=0)
+
+    # Balok penopang bawah dek
+    add_box(bm, -0.06, 0.06, total_y, deck_end_y, total_z - 0.20, total_z - step_thick, mat_index=1)
+    for by in (total_y, total_y + deck_len * 0.5 - 0.06, deck_end_y - 0.12):
+        add_box(bm, -half_w, -0.06, by, by + 0.12, total_z - 0.20, total_z - step_thick, mat_index=1)
+        add_box(bm, 0.06, half_w, by, by + 0.12, total_z - 0.20, total_z - step_thick, mat_index=1)
+
+    # Profil balok miring samping (stringer) berhenti rata di total_y
     z_low_off = -0.14
     z_high_off = 0.16
-    y_end = total_y + 0.03
     y_floor_hit = -z_low_off / slope
     y_top_hit = (total_z - z_high_off) / slope
-    z_end_bot = slope * y_end + z_low_off
+    z_end_bot = slope * total_y + z_low_off
 
     stringer_yz = [
         (0.0, 0.0),
         (y_floor_hit, 0.0),
-        (y_end, z_end_bot),
-        (y_end, total_z),
+        (total_y, z_end_bot),
+        (total_y, total_z),
         (y_top_hit, total_z),
         (0.0, z_high_off),
     ]
 
     for side in (-1.0, 1.0):
-        x_in = side * (half_w - 0.01)
+        # Pasang x_in tepat di half_w agar tidak bertumpuk (z-fighting) dengan kayu
+        x_in = side * half_w
         x_out = side * (half_w + 0.08)
         x0, x1 = min(x_in, x_out), max(x_in, x_out)
-        add_prism_yz(bm, stringer_yz, x0, x1, mat_index=1)
 
-        sx = side * (half_w + 0.035)
-        # Tiang pagar susuran bawah, tengah, atas (sejajar tepat di bawah pegangan tangan)
-        for idx in (0, 4, num_steps):
-            py = idx * step_depth + (0.04 if idx == 0 else -0.04 if idx == num_steps else 0.0)
-            z_rail = slope * py + 0.98
-            z_str_bot = max(0.0, slope * py + z_low_off)
-            z_str_top = min(total_z, slope * py + z_high_off)
-            post_base = 0.0 if idx == 0 else 0.5 * (z_str_bot + z_str_top)
+        # Stringer tangga miring dan balok girder samping dek horizontal
+        add_prism_yz(bm, stringer_yz, x0, x1, mat_index=1)
+        add_box(bm, x0, x1, total_y, deck_end_y, total_z - 0.20, total_z, mat_index=1)
+
+        sx = side * (half_w + 0.04)
+
+        # Tiang pagar area tangga (bawah, tengah, transisi atas)
+        stair_posts = (0.04, 4 * step_depth, total_y)
+        for py in stair_posts:
+            z_rail = slope * py + rail_height
+            if py == 0.04:
+                post_base = 0.0
+            elif py == total_y:
+                post_base = total_z - 0.20
+            else:
+                z_str_bot = max(0.0, slope * py + z_low_off)
+                z_str_top = min(total_z, slope * py + z_high_off)
+                post_base = 0.5 * (z_str_bot + z_str_top)
             add_box(bm, sx - 0.032, sx + 0.032, py - 0.032, py + 0.032, post_base, z_rail - 0.01, mat_index=1)
-            # Kerah kuningan di pangkal sambungan pegangan tangan
             add_box(bm, sx - 0.042, sx + 0.042, py - 0.042, py + 0.042, z_rail - 0.045, z_rail - 0.005, mat_index=2)
 
-        # Pegangan tangan (handrail) kuningan miring sejajar kemiringan anak tangga
-        p_rail_start = (sx, 0.0, slope * 0.0 + 0.98)
-        p_rail_end = (sx, total_y, slope * total_y + 0.98)
-        add_bar_between(bm, p_rail_start, p_rail_end, half_w=0.028, mat_index=2)
+        # Tiang pagar pengaman pada area dek jembatan (tengah dan ujung)
+        deck_posts = (total_y + deck_len * 0.5, deck_end_y - 0.04)
+        for py in deck_posts:
+            z_rail = total_z + rail_height
+            add_box(bm, sx - 0.032, sx + 0.032, py - 0.032, py + 0.032, total_z - 0.20, z_rail - 0.01, mat_index=1)
+            add_box(bm, sx - 0.042, sx + 0.042, py - 0.042, py + 0.042, z_rail - 0.045, z_rail - 0.005, mat_index=2)
+
+        # Pegangan tangan kuningan miring lalu menyambung rata sepanjang dek
+        add_bar_between(bm, (sx, 0.0, rail_height), (sx, total_y, total_z + rail_height), half_w=0.028, mat_index=2)
+        add_bar_between(bm, (sx, total_y, total_z + rail_height), (sx, deck_end_y, total_z + rail_height), half_w=0.028, mat_index=2)
+        # Kotak sambungan sudut kuningan di titik tekukan tangga ke dek
+        add_box(bm, sx - 0.036, sx + 0.036, total_y - 0.036, total_y + 0.036,
+                total_z + rail_height - 0.036, total_z + rail_height + 0.036, mat_index=2)
+
+        # Palang pengaman tengah besi di tangga dan dek
+        add_bar_between(bm, (sx, 0.0, mid_rail_height), (sx, total_y, total_z + mid_rail_height), half_w=0.016, mat_index=1)
+        add_bar_between(bm, (sx, total_y, total_z + mid_rail_height), (sx, deck_end_y, total_z + mid_rail_height), half_w=0.016, mat_index=1)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new("TanggaJembatanMesh")
