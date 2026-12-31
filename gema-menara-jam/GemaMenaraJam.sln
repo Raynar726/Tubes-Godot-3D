@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GemaMenaraJam", "GemaMenaraJam.csproj", "{DACDC015-CDE2-45C8-A620-7701C96C9F83}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	ExportDebug|Any CPU = ExportDebug|Any CPU
+	ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{DACDC015-CDE2-45C8-A620-7701C96C9F83}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cth1kqjqrapfi"]
+
+[ext_resource type="Script" uid="uid://dt553d7kq123s" path="res://scripts/PlayerController.cs" id="1_xhfnw"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8u7uy"]
+radius = 0.35
+height = 1.8
+
+[node name="Player" type="CharacterBody3D" unique_id=1065103737]
+script = ExtResource("1_xhfnw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=692146317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_8u7uy")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=412756905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="InteractRay" type="RayCast3D" parent="Camera3D" unique_id=1693070321]
+collide_with_areas = true

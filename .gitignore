@@ -1,0 +1,6 @@
+
+*.blend1
+.godot/
+.vs/
+bin/
+obj/
