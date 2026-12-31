@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c1y1n1wr3pulg"]
+
+[ext_resource type="PackedScene" uid="uid://cg4j4lsv57eij" path="res://assets/models/roda_gigi.glb" id="1_tuqld"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jyabn"]
+height = 0.23309326
+radius = 0.33642578
+
+[node name="RodaGigi" type="Node3D" unique_id=880924805]
+
+[node name="roda_gigi" parent="." unique_id=563399022 instance=ExtResource("1_tuqld")]
+
+[node name="GearPickupArea" type="Area3D" parent="roda_gigi" unique_id=1104866509 groups=["interactable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="roda_gigi/GearPickupArea" unique_id=97464507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.007472515, 0.05734253, -0.00085896254)
+shape = SubResource("CylinderShape3D_jyabn")

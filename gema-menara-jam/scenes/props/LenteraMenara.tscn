@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://d073v03cggvqh"]
+
+[ext_resource type="PackedScene" uid="uid://b2fiaj3tptcok" path="res://assets/models/lentera_menara.glb" id="1_srkjp"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_rkqt5"]
+height = 0.6446228
+radius = 0.2602539
+
+[node name="LenteraMenara" type="Node3D" unique_id=350359442]
+
+[node name="lentera_menara" parent="." unique_id=2023895261 instance=ExtResource("1_srkjp")]
+
+[node name="LenteraCollision" type="StaticBody3D" parent="lentera_menara" unique_id=801066870 groups=["interactable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="lentera_menara/LenteraCollision" unique_id=1192999713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0003361702, 0.2899933, -0.21644011)
+shape = SubResource("CylinderShape3D_rkqt5")

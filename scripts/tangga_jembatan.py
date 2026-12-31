@@ -107,14 +107,14 @@ def build_tangga_jembatan():
 
     bm = bmesh.new()
 
-    num_steps = 8
+    num_steps = 12
     width = 1.60
     half_w = width / 2.0
     step_depth = 0.34
     step_rise = 0.25
     step_thick = 0.06
-    total_y = num_steps * step_depth       # 2.72 m
-    total_z = num_steps * step_rise        # 2.00 m
+    total_y = num_steps * step_depth       # 4.08 m
+    total_z = num_steps * step_rise        # 3.00 m
     slope = step_rise / step_depth
 
     deck_planks = 6
@@ -122,7 +122,7 @@ def build_tangga_jembatan():
     plank_gap = 0.04
     deck_pitch = plank_depth + plank_gap   # 0.34 m
     deck_len = deck_planks * deck_pitch    # 2.04 m
-    deck_end_y = total_y + deck_len        # 4.76 m
+    deck_end_y = total_y + deck_len        # 6.12 m
     rail_height = 0.98
     mid_rail_height = 0.49
 
@@ -175,7 +175,7 @@ def build_tangga_jembatan():
         sx = side * (half_w + 0.04)
 
         # Tiang pagar area tangga (bawah, tengah, transisi atas)
-        stair_posts = (0.04, 4 * step_depth, total_y)
+        stair_posts = (0.04, 4 * step_depth, 8 * step_depth, total_y)
         for py in stair_posts:
             z_rail = slope * py + rail_height
             if py == 0.04:

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://7vjvh8flbryu"]
+
+[ext_resource type="PackedScene" uid="uid://dcerqggn3llu8" path="res://assets/models/poros_mesin.glb" id="1_lxiay"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b8vdr"]
+size = Vector3(1.84, 2.22, 0.98)
+
+[node name="PorosMesin" type="Node3D" unique_id=885863863]
+
+[node name="poros_mesin" parent="." unique_id=943534043 instance=ExtResource("1_lxiay")]
+
+[node name="PorosCollision" type="StaticBody3D" parent="poros_mesin" unique_id=1724539302 groups=["interactable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="poros_mesin/PorosCollision" unique_id=1625163541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0.03)
+shape = SubResource("BoxShape3D_b8vdr")
